@@ -3,3 +3,28 @@ node_modules
 
 # Local development secrets
 .dev.vars
+.wrangler/state/v3/cache/miniflare-CacheObject/metadata.sqlite
+.wrangler/state/v3/cache/miniflare-CacheObject/metadata.sqlite-shm
+.wrangler/state/v3/cache/miniflare-CacheObject/metadata.sqlite-wal
+.wrangler/state/v3/d1/miniflare-D1DatabaseObject/metadata.sqlite
+.wrangler/state/v3/d1/miniflare-D1DatabaseObject/metadata.sqlite-shm
+.wrangler/state/v3/d1/miniflare-D1DatabaseObject/metadata.sqlite-wal
+.wrangler/state/v3/flagship/miniflare-flagship-FlagshipObject/metadata.sqlite
+.wrangler/state/v3/flagship/miniflare-flagship-FlagshipObject/metadata.sqlite-shm
+.wrangler/state/v3/flagship/miniflare-flagship-FlagshipObject/metadata.sqlite-wal
+.wrangler/state/v3/kv/miniflare-KVNamespaceObject/metadata.sqlite
+.wrangler/state/v3/kv/miniflare-KVNamespaceObject/metadata.sqlite-shm
+.wrangler/state/v3/kv/miniflare-KVNamespaceObject/metadata.sqlite-wal
+.wrangler/state/v3/observability/miniflare-wobs-trace-store/a590acd76969f996ec6e4b599c3c09f58c283a76f2d61392b5d3046caf557602.sqlite
+.wrangler/state/v3/observability/miniflare-wobs-trace-store/a590acd76969f996ec6e4b599c3c09f58c283a76f2d61392b5d3046caf557602.sqlite-shm
+.wrangler/state/v3/observability/miniflare-wobs-trace-store/a590acd76969f996ec6e4b599c3c09f58c283a76f2d61392b5d3046caf557602.sqlite-wal
+.wrangler/state/v3/observability/miniflare-wobs-trace-store/metadata.sqlite
+.wrangler/state/v3/observability/miniflare-wobs-trace-store/metadata.sqlite-shm
+.wrangler/state/v3/observability/miniflare-wobs-trace-store/metadata.sqlite-wal
+.wrangler/state/v3/r2/miniflare-R2BucketObject/metadata.sqlite
+.wrangler/state/v3/r2/miniflare-R2BucketObject/metadata.sqlite-shm
+.wrangler/state/v3/r2/miniflare-R2BucketObject/metadata.sqlite-wal
+.wrangler/tmp/pages-JqcnHU/_routes-0.5884436637190161.json
+.wrangler/tmp/pages-JqcnHU/functions-filepath-routing-config-0.7498894227303972.json
+.wrangler/tmp/pages-JqcnHU/functionsRoutes-0.6026769518319047.mjs
+.wrangler/tmp/pages-JqcnHU/functionsWorker-0.5501430823496072.js

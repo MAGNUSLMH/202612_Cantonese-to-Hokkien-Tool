@@ -1,0 +1,16 @@
+import os
+from elevenlabs.client import ElevenLabs
+
+client = ElevenLabs(api_key=os.getenv("ELEVENLABS_API_KEY"))
+
+audio = client.text_to_speech.convert(
+    text="你好！今日天氣好好，我哋一齊去飲茶啦。",
+    voice_id="JBFqnCBsd6RMkjVDRZzb",  # Replace with your chosen Voice ID
+    model_id="eleven_v4",              # Use "eleven_v4_turbo" for real-time
+    language_code="yue",               # Enforces Cantonese pronunciation
+    output_format="mp3_44100_128",
+)
+
+with open("cantonese_output.mp3", "wb") as f:
+    for chunk in audio:
+        f.write(chunk)
