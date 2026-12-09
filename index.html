@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cantonese → Fujian Hokkien TTS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Cantonese → Fujian Hokkien</h1>
+    <p class="app-subtitle">Record Cantonese, verify the text, then hear natural Minnan speech.</p>
+  </header>
+
+  <main class="app-main">
+    <section class="status-section" aria-live="polite">
+      <span id="statusText" class="status-pill status-idle">Idle</span>
+      <span id="statusDetail" class="status-detail">Ready to listen.</span>
+    </section>
+
+    <section class="record-section">
+      <h2>1. Record or Type Cantonese</h2>
+
+      <div class="record-controls">
+        <button id="recordButton" class="primary-button" type="button">
+          Start Recording
+        </button>
+        <p id="recordHint" class="hint-text">
+          Uses browser speech recognition with <code>zh-HK</code> when available. You can always type directly.
+        </p>
+      </div>
+
+      <label for="cantoneseInput" class="field-label">Detected / Typed Cantonese</label>
+      <textarea
+        id="cantoneseInput"
+        class="text-input cantonese-input"
+        rows="4"
+        placeholder="Hold the button to speak, or type Cantonese here..."
+      ></textarea>
+
+      <p class="hint-text">
+        Edit this text to fix recognition errors before translation.
+      </p>
+      <p class="hint-text">
+        Only the latest recognized sentence is used for translation and TTS.
+      </p>
+    </section>
+
+    <section class="translate-section">
+      <h2>2. Translate to Colloquial Hokkien</h2>
+
+      <button id="translateSpeakButton" class="primary-button full-width" type="button">
+        Translate Cantonese &amp; Speak Hokkien
+      </button>
+
+      <p class="hint-text">
+        This sends the Cantonese text to the edge backend for lexical mapping into spoken Fujian Hokkien.
+      </p>
+
+      <div id="hokkienSection" class="hokkien-section" hidden>
+        <h3>Hokkien Preview</h3>
+        <div id="hokkienText" class="hokkien-preview" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="audio-section">
+      <h2>3. Play Hokkien Audio</h2>
+
+      <div class="audio-player-wrapper">
+        <audio id="audioPlayer" controls preload="none"></audio>
+        <button id="replayButton" class="secondary-button" type="button" disabled>
+          Replay Hokkien Audio
+        </button>
+      </div>
+
+      <p class="hint-text">
+        Audio is synthesized via the Modal TTS backend, proxied through Cloudflare Pages Functions.
+      </p>
+    </section>
+
+    <section class="alerts-section">
+      <div id="errorBanner" class="alert alert-error" role="alert" hidden></div>
+      <div id="infoBanner" class="alert alert-info" role="status" hidden></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Built for Cloudflare Pages &amp; WS-MIN-TTS (Fujian voice).</p>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

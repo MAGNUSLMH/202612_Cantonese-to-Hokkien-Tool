@@ -1,0 +1,21 @@
+{
+  "routes": [
+    {
+      "routePath": "/api/translate",
+      "mountPath": "/api",
+      "method": "",
+      "module": [
+        "api/translate.js:onRequest"
+      ]
+    },
+    {
+      "routePath": "/api/tts",
+      "mountPath": "/api",
+      "method": "",
+      "module": [
+        "api/tts.js:onRequest"
+      ]
+    }
+  ],
+  "baseURL": "/"
+}

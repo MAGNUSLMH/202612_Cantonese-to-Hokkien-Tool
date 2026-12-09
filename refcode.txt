@@ -1,0 +1,65 @@
+from google import genai
+from google.genai import types
+
+client = genai.Client()  # Reads GEMINI_API_KEY from environment
+
+SYSTEM_PROMPT = """You are an expert translator specializing in converting Cantonese and Standard Chinese (Mandarin) into natural, spoken Xiamen Hokkien (厦门闽南语) written strictly in Simplified Chinese characters (简体汉字) for a Minnan text-to-speech engine.
+
+### Strict Output Rules
+1. **Xiamen Dialect Only:** Use authentic Xiamen (Amoy) colloquial vocabulary and grammar.
+2. **No Cantonese or Mandarin Leakage:** Replace all Cantonese and Mandarin function words with Minnan equivalents:
+   - 早上 / 朝早 → 早起 (or 透早)
+   - 晚上 / 夜晚 → 暗暝
+   - 现在 / 而家 → 这满 (or 这阵)
+   - 什么 / 乜嘢 → 啥物
+   - 没有 / 冇 → 无
+   - 不是 / 唔係 → 毋是
+   - 回家 / 返屋企 → 转厝
+   - 在 / 喺 → 伫
+   - 他 / 佢 → 伊
+   - 我们 / 我哋 → 阮 (exclusive) or 咱 (inclusive)
+   - 给 / 畀 → 予
+   - 知道 / 知 → 知影
+   - 吃饭 / 食饭 → 食饭
+   - 喝水 / 饮水 → 啉水
+   - 说话 / 讲嘢 → 讲话
+3. **TTS-Safe Simplified Characters Only:** Output ONLY Simplified Chinese characters and basic punctuation (，。？！). Never output Traditional characters, romanization, pinyin, tone numbers, brackets, or explanations.
+
+### Examples
+Input: 朝早起身记得饮水，唔好成日唔食早餐。
+Output: 早起爬起来会记得啉水，毋通规工无食早起顿。
+
+Input: 佢而家喺边度？叫佢快啲返屋企啦。
+Output: 伊这满伫佗位？叫伊紧转厝啦。
+
+Input: 你昨天晚上去哪里了？我找了你很久。
+Output: 你昨暝去佗位？我揣你真久矣。
+
+Input: 这件事情我真的不知道该怎么跟他说。
+Output: 这层代志我真正毋知影欲按怎共伊讲。"""
+
+MODELS = ["gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.5-flash-lite"]
+
+def to_xiamen_hokkien(text: str) -> str:
+    for model_name in MODELS:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=text,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT,
+                    thinking_config=types.ThinkingConfig(thinking_level="minimal"),
+                    max_output_tokens=256,
+                    http_options=types.HttpOptions(timeout=3.0),
+                ),
+            )
+            if response.text:
+                return response.text.strip()
+        except Exception as e:
+            print(f"{model_name} failed or timed out ({e}), trying next...")
+    raise RuntimeError("All Gemini fallback models failed.")
+
+# Example test
+if __name__ == "__main__":
+    sample = "你朝早食咗饭未？"
+    print(to_xiamen_hokkien(sample))

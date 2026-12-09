@@ -1,0 +1,6 @@
+name = "cantonese-hokkien-tts-app"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "."
+
+[vars]
+MODAL_TTS_URL = "https://magnuslmh--ws-min-tts-fujianhokkientts-web-app.us-east.modal.run/synthesize"

@@ -1,0 +1,5 @@
+# Cloudflare Pages / Node
+node_modules
+
+# Local development secrets
+.dev.vars
