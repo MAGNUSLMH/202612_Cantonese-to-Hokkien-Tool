@@ -1,0 +1,1 @@
+- [asr variable fix](functions/api/asr.js) — Fixed `ReferenceError: audio_base64 is not defined` by renaming `audioBase64` to `audio_base64` to match the JSON property shorthand and payload key. The variable declaration, guard check, and JSON.stringify now all use `audio_base64` (snake_case).

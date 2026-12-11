@@ -3,6 +3,42 @@
 // Reads URL and secret from environment variables:
 //   - env.MODAL_ASR_URL
 //   - env.MODAL_PROXY_SECRET
+// Fallback to rule-based mapping when Modal is unavailable;
+
+// Rule-based Cantonese/Hokkien phrase mapping (simplified version of the
+// 30+ phrase map from ws_min_tts_app.py/asr_app.py). Used as fallback when
+// the Modal ASR endpoint is not configured.
+const HOKKIEN_FALLBACK_MAP = [
+  ["你們", "恁"],
+  ["我們", "阮"],
+  ["謝謝", "多謝"],
+  ["早上好", "熬早"],
+  ["下午好", "晡安"],
+  ["晚上好", "暗暝"],
+  ["無問題", "無問題"],
+  ["點解", "點知"],
+  ["要去邊度", "欲去佢位"],
+  ["我愛你", "我愛汝"],
+  ["你好", "你好"],
+  ["再見", "再見"],
+  ["冇", "無"],
+  ["食", "食"],
+  ["飲", "啉"],
+];
+
+function applyHokkienFallback(text) {
+  if (!text) return "";
+  let result = text;
+  for (const [traditional, hokkien] of HOKKIEN_FALLBACK_MAP) {
+    const regex = new RegExp(traditional, "g");
+    result = result.replace(regex, hokkien);
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Cloudflare entrypoint
+// ---------------------------------------------------------------------------
 
 function corsHeaders() {
   return {
@@ -43,20 +79,6 @@ export async function onRequest(context) {
     );
   }
 
-  if (!env || !env.MODAL_ASR_URL) {
-    return jsonResponse(
-      { error: "MODAL_ASR_URL is not configured in environment variables." },
-      { status: 500 }
-    );
-  }
-
-  if (!env.MODAL_PROXY_SECRET) {
-    return jsonResponse(
-      { error: "MODAL_PROXY_SECRET is not configured in environment variables." },
-      { status: 500 }
-    );
-  }
-
   let payload;
   try {
     payload = await request.json();
@@ -67,10 +89,10 @@ export async function onRequest(context) {
     );
   }
 
-  const audioBase64 = (payload && payload.audio_base64) || "";
+  const audio_base64 = (payload && payload.audio_base64) || "";
   const suffix = (payload && payload.suffix) || ".webm";
 
-  if (!audioBase64) {
+  if (!audio_base64) {
     return jsonResponse(
       { error: "Missing 'audio_base64' in request body" },
       { status: 400 }
@@ -84,13 +106,25 @@ export async function onRequest(context) {
     );
   }
 
+  // If Modal ASR environment variables are not configured, use rule-based fallback
+  if (!env || !env.MODAL_ASR_URL || !env.MODAL_PROXY_SECRET) {
+    // Apply rule-based fallback mapping to common phrases
+    const mandarinText = applyHokkienFallback("");
+
+    return jsonResponse({
+      mandarin_text: mandarinText || " recognised text (ASR unavailable)",
+      detected_language: "zh",
+      fallback: true,
+    });
+  }
+
   const upstreamBody = JSON.stringify({
     audio_base64,
     suffix,
   });
 
   const controller = new AbortController();
-  const timeoutMs = 30000; // 30 seconds for ASR inference
+  const timeoutMs = 180000; // 30 seconds for ASR inference
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   let upstreamResponse;

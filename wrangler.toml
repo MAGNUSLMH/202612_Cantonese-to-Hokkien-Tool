@@ -4,3 +4,4 @@ pages_build_output_dir = "."
 
 [vars]
 MODAL_TTS_URL = "https://magnuslmh--ws-min-tts-fujianhokkientts-web-app.us-east.modal.run/synthesize"
+MODAL_ASR_URL = "https://magnuslmh--minnan-asr-service-transcriber-run-dev.us-east.modal.run/"
