@@ -16,6 +16,17 @@ const errorBanner = document.getElementById("errorBanner");
 const infoBanner = document.getElementById("infoBanner");
 const appHeader = document.getElementById("appHeader");
 
+// Always open at the header instead of restoring a previous scroll position.
+if ("scrollRestoration" in window.history) {
+  window.history.scrollRestoration = "manual";
+}
+
+function showAppFromTop() {
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+}
+
+window.addEventListener("pageshow", showAppFromTop);
+
 const pagesContainer = document.getElementById("pagesContainer");
 const pageSections = Array.from(document.querySelectorAll(".page"));
 const prevPageButton = document.getElementById("prevPageButton");
@@ -95,8 +106,8 @@ function updateHeaderText() {
   const isPage2 = currentPageIndex === 1;
 
   // Toggle visibility of title elements
-  const cantoneseTitle = document.querySelector(".cantonese-title");
-  const hokkienTitle = document.querySelector(".hokkien-title");
+  const cantoneseTitle = document.querySelector(".app-header .cantonese-title");
+  const hokkienTitle = document.querySelector(".app-header .hokkien-title");
 
   if (cantoneseTitle && hokkienTitle) {
     if (isPage2) {
@@ -109,8 +120,8 @@ function updateHeaderText() {
   }
 
   // Toggle subtitle visibility
-  const cantoneseSubtitle = document.querySelector(".cantonese-subtitle");
-  const hokkienSubtitle = document.querySelector(".hokkien-subtitle");
+  const cantoneseSubtitle = document.querySelector(".app-header .cantonese-subtitle");
+  const hokkienSubtitle = document.querySelector(".app-header .hokkien-subtitle");
 
   if (cantoneseSubtitle && hokkienSubtitle) {
     if (isPage2) {
@@ -126,75 +137,56 @@ function updateHeaderText() {
 // Update header text when page changes
 updateHeaderText();
 
-// Header color transition during page swipe
-let swipeStartX = 0;
-let swipeCurrentX = 0;
-let swipeStartColor = "";
-let swipeStartTime = 0;
+// Track each swipe independently so taps and control interactions never navigate.
+function initSwipeNavigation() {
+  let swipeStartX = null;
+  let swipeStartY = null;
+  let swipeStartTime = 0;
 
-function initSwipeColorTransition() {
-  // Track swipe start
+  function resetSwipe() {
+    swipeStartX = null;
+    swipeStartY = null;
+  }
+
   pagesContainer.addEventListener("touchstart", (e) => {
-    swipeStartX = e.changedTouches[0].clientX;
-    swipeStartTime = Date.now();
-    swipeStartColor = getComputedStyle(appHeader).backgroundColor;
-  });
-
-  pagesContainer.addEventListener("touchmove", (e) => {
-    swipeCurrentX = e.changedTouches[0].clientX;
-  });
-
-  pagesContainer.addEventListener("touchend", (e) => {
-    const swipeDistance = swipeCurrentX - swipeStartX;
-    const swipeTime = Date.now() - swipeStartTime;
-
-    // Only process if swipe happened quickly enough
-    if (swipeTime < 500) {
-      const pageWidth = pagesContainer.clientWidth;
-      const swipeRatio = swipeDistance / pageWidth;
-
-      // If swiped significantly right (more than 30% of page width)
-      if (swipeRatio > 0.3 && currentPageIndex > 0) {
-        // Swipe to previous page
-        goToPage(currentPageIndex - 1);
-      } else if (swipeRatio < -0.3 && currentPageIndex < TOTAL_PAGES - 1) {
-        // Swipe to next page
-        goToPage(currentPageIndex + 1);
-      }
-    }
-
-    // Reset swipe tracking
-    swipeStartX = 0;
-    swipeCurrentX = 0;
-  });
-}
-
-// Fix the double-swipe issue: prevent going to page 1 when swiping right on page 2
-function fixSwipeIssue() {
-  pagesContainer.addEventListener("touchend", (e) => {
-    const swipeDistance = e.changedTouches[0].clientX - swipeStartX;
-
-    // If on page 2 (index 1) and swiping right, prevent going to page 1
-    // unless it's a very small movement (like a tap)
-    if (currentPageIndex === 1 && swipeDistance > 20) {
-      // Prevent default and go back to current page
-      e.preventDefault();
-      // Stay on current page
-      pagesContainer.scrollLeft = (currentPageIndex * pagesContainer.clientWidth) || 0;
-      updatePageNav();
+    resetSwipe();
+    if (
+      e.touches.length !== 1 ||
+      e.target.closest("button, input, textarea, select, audio, label, a")
+    ) {
       return;
     }
 
-    // Normal swipe handling
-    const pageWidth = pagesContainer.clientWidth;
-    const swipeRatio = swipeDistance / pageWidth;
+    const touch = e.touches[0];
+    swipeStartX = touch.clientX;
+    swipeStartY = touch.clientY;
+    swipeStartTime = Date.now();
+  }, { passive: true });
 
+  pagesContainer.addEventListener("touchend", (e) => {
+    if (swipeStartX === null || e.changedTouches.length !== 1) {
+      resetSwipe();
+      return;
+    }
+
+    const touch = e.changedTouches[0];
+    const deltaX = touch.clientX - swipeStartX;
+    const deltaY = touch.clientY - swipeStartY;
+    const elapsed = Date.now() - swipeStartTime;
+    resetSwipe();
+
+    // Only horizontal gestures can change pages; vertical scrolling and taps cannot.
+    if (elapsed > 500 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+    const swipeRatio = deltaX / pagesContainer.clientWidth;
     if (swipeRatio > 0.3 && currentPageIndex > 0) {
       goToPage(currentPageIndex - 1);
     } else if (swipeRatio < -0.3 && currentPageIndex < TOTAL_PAGES - 1) {
       goToPage(currentPageIndex + 1);
     }
-  });
+  }, { passive: true });
+
+  pagesContainer.addEventListener("touchcancel", resetSwipe);
 }
 
 // Multi-page horizontal navigation
@@ -204,10 +196,9 @@ function goToPage(targetIndex, options = {}) {
 
   const pageEl = pageSections[clampedIndex];
   if (pageEl) {
-    pageEl.scrollIntoView({
+    pagesContainer.scrollTo({
+      left: pageEl.offsetLeft - pagesContainer.offsetLeft,
       behavior: options.behavior || "smooth",
-      block: "nearest",
-      inline: "center",
     });
   }
 
@@ -235,8 +226,7 @@ function setupPageNavigation() {
   });
 
   // Initialize swipe gestures
-  initSwipeColorTransition();
-  fixSwipeIssue();
+  initSwipeNavigation();
 
   // Keep nav state in sync when user swipes horizontally
   let scrollAnimationHandle = null;
@@ -1157,6 +1147,7 @@ function setupVoiceSelection() {
 
 // Bootstrap
 function bootstrap() {
+  showAppFromTop();
   updateStatus("idle", "準備聽你講廣東話 Ready to listen.");
 
   // Initial button states for recording

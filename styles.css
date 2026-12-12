@@ -73,7 +73,7 @@ body {
   margin: 0 auto;
 }
 
-.app-title {
+.app-header .app-title {
   margin: 0;
   font-size: 1.5rem;
 }
@@ -723,10 +723,6 @@ textarea:focus-visible {
 @media (min-width: 640px) {
   .app-header {
     padding: 1rem 1.4rem;
-  }
-
-  .app-title {
-    font-size: 1.6rem;
   }
 
   .app-main {
